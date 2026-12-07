@@ -30,7 +30,7 @@ web-sys = { version = "0.3.107", features = [
     "Element",
     "HtmlElement",
 ] }
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 
 
 [profile.release]
