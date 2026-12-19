@@ -101,3 +101,39 @@ mod tests {
         assert_eq!(ColorUnit::Lovibond(0.0).translator_key(), "lovibond");
     }
 }
+
+#[cfg(test)]
+mod conversion_tests {
+    use super::*;
+
+    fn sources() -> [ColorUnit; 3] {
+        [
+            ColorUnit::Ebc(12.0),
+            ColorUnit::Srm(6.0),
+            ColorUnit::Lovibond(4.0),
+        ]
+    }
+
+    #[test]
+    fn conversions_return_the_target_unit() {
+        for s in sources() {
+            assert!(matches!(s.to_ebc(), ColorUnit::Ebc(_)));
+            assert!(matches!(s.to_srm(), ColorUnit::Srm(_)));
+            assert!(matches!(s.to_lovibond(), ColorUnit::Lovibond(_)));
+        }
+    }
+
+    #[test]
+    fn converting_to_the_same_unit_keeps_the_value() {
+        assert_eq!(ColorUnit::Ebc(12.0).to_ebc().value(), 12.0);
+        assert_eq!(ColorUnit::Srm(6.0).to_srm().value(), 6.0);
+        assert_eq!(ColorUnit::Lovibond(4.0).to_lovibond().value(), 4.0);
+    }
+
+    #[test]
+    fn match_unit_is_false_across_variants() {
+        assert!(!ColorUnit::Ebc(1.0).match_unit(&ColorUnit::Srm(1.0)));
+        assert!(!ColorUnit::Srm(1.0).match_unit(&ColorUnit::Lovibond(1.0)));
+        assert!(!ColorUnit::Lovibond(1.0).match_unit(&ColorUnit::Ebc(1.0)));
+    }
+}

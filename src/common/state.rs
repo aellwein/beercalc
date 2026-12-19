@@ -198,3 +198,63 @@ impl From<String> for MassUnit {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hops_form_parses_known_values_and_falls_back_to_whole() {
+        assert!(matches!(
+            HopsForm::from("pellets".to_string()),
+            HopsForm::Pellets
+        ));
+        assert!(matches!(
+            HopsForm::from("whole".to_string()),
+            HopsForm::Whole
+        ));
+        assert!(matches!(
+            HopsForm::from("unknown".to_string()),
+            HopsForm::Whole
+        ));
+        assert_eq!(HopsForm::Pellets.translator_key(), "pellets");
+        assert_eq!(HopsForm::Whole.translator_key(), "whole");
+    }
+
+    #[test]
+    fn mass_unit_parses_known_values_and_falls_back_to_kilogram() {
+        assert!(matches!(MassUnit::from("g".to_string()), MassUnit::Gram));
+        assert!(matches!(
+            MassUnit::from("kg".to_string()),
+            MassUnit::Kilogram
+        ));
+        assert!(matches!(
+            MassUnit::from("lb".to_string()),
+            MassUnit::Kilogram
+        ));
+        assert_eq!(MassUnit::Gram.translator_key(), "g");
+        assert_eq!(MassUnit::Kilogram.translator_key(), "kg");
+    }
+
+    #[test]
+    fn carbonation_defaults_are_the_documented_values() {
+        let c = Carbonation::default();
+        assert_eq!(c.batch_volume, 23.0);
+        assert_eq!(c.target_co2, 4.5);
+        assert_eq!(c.spunding_temperature, 20.0);
+        assert_eq!(c.vessel_pressure, 1.0);
+        assert_eq!(c.co2_temperature, 20.0);
+    }
+
+    #[test]
+    fn default_theme_is_system() {
+        assert_eq!(default_theme(), SYSTEM);
+    }
+
+    #[test]
+    fn default_water_uses_20_litres_and_80_percent_lactic_acid() {
+        let water = default_water();
+        assert_eq!(water.volume_l, 20.0);
+        assert_eq!(water.lactic_percent, 80.0);
+    }
+}

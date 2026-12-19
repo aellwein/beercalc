@@ -255,3 +255,54 @@ mod tests {
         assert_eq!(selected[0].1.0, "RU");
     }
 }
+
+#[cfg(test)]
+mod mapping_tests {
+    use super::*;
+
+    #[test]
+    fn every_language_round_trips_through_its_short_code() {
+        for lang in ALL_LANGUAGES {
+            let short = LanguageShort::from(&lang);
+            assert_eq!(Language::from(short.0.as_str()), lang);
+        }
+    }
+
+    #[test]
+    fn every_language_has_an_indicator_and_a_locale() {
+        for lang in ALL_LANGUAGES {
+            let indicator: LanguageIndicator = (&lang).into();
+            assert!(!indicator.0.is_empty());
+            let _locale: LanguageIdentifier = lang.into();
+        }
+    }
+
+    #[test]
+    fn browser_tags_map_for_every_language() {
+        let table = [
+            ("en", Language::English),
+            ("de", Language::German),
+            ("ru", Language::Russian),
+            ("it", Language::Italian),
+            ("fr", Language::French),
+            ("es", Language::Spanish),
+            ("ro", Language::Romanian),
+            ("hr", Language::Croatian),
+            ("sr", Language::Serbian),
+            ("el", Language::Greek),
+            ("ja", Language::Japanese),
+            ("zh", Language::Chinese),
+            ("kk", Language::Kazakh),
+            ("uk", Language::Ukrainian),
+            ("fi", Language::Finnish),
+            ("no", Language::Norwegian),
+            ("nb", Language::Norwegian),
+            ("sv", Language::Swedish),
+            ("da", Language::Danish),
+        ];
+        for (tag, lang) in table {
+            let parsed: Language = tag.to_string().try_into().unwrap();
+            assert_eq!(parsed, lang, "tag {tag}");
+        }
+    }
+}

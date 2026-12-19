@@ -678,3 +678,106 @@ mod brewing_tests {
         assert_close(calculate_grain_mass_from_brewhouse(&gmvb), 5.0, 1e-4);
     }
 }
+
+#[cfg(test)]
+mod conversion_tests {
+    use super::*;
+
+    fn close(a: f64, b: f64, tol: f64) -> bool {
+        (a - b).abs() < tol
+    }
+
+    #[test]
+    fn gravity_conversions_round_trip() {
+        for v in [4.0, 12.0, 18.0] {
+            assert!(close(plato_to_brix(brix_to_plato(v)), v, 1e-3));
+            let sg = 1.0 + v / 1000.0;
+            assert!(close(oechsle_to_sg(sg_to_oechsle(sg)), sg, 1e-6));
+        }
+    }
+
+    #[test]
+    fn plato_and_sg_match_the_brewing_table() {
+        // The Plato/SG formulas are approximations, so check them against table values.
+        assert!(close(plato_to_sg(12.0), 1.048, 1e-3));
+        assert!(close(sg_to_plato(1.048), 12.0, 0.1));
+    }
+
+    #[test]
+    fn color_factors_are_the_documented_ones() {
+        assert!(close(srm_to_ebc(10.0), 19.7, 1e-9));
+        assert!(close(ebc_to_srm(100.0), 50.8, 1e-9));
+        assert!(close(srm_to_lovibond(lovibond_to_srm(3.0)), 3.0, 1e-9));
+        assert!(close(
+            lovibond_to_ebc(3.0),
+            srm_to_ebc(lovibond_to_srm(3.0)),
+            1e-9
+        ));
+        assert!(close(
+            ebc_to_lovibond(20.0),
+            srm_to_lovibond(ebc_to_srm(20.0)),
+            1e-9
+        ));
+    }
+
+    #[test]
+    fn real_extract_rejects_out_of_range_values() {
+        assert!(calc_real_extract(&Gravity::Plato(0.0), 0.0).is_err());
+        assert!(calc_real_extract(&Gravity::Plato(0.0), 200.0).is_err());
+        assert!(calc_real_extract(&Gravity::Plato(12.0), 3.0).is_ok());
+    }
+
+    #[test]
+    fn apparent_attenuation_rejects_out_of_range_values() {
+        assert!(calc_apparent_attenuation(&Gravity::Plato(0.0), 3.0).is_err());
+        assert!(calc_apparent_attenuation(&Gravity::Plato(12.0), 13.0).is_err());
+        assert!(calc_apparent_attenuation(&Gravity::Plato(12.0), 0.0).is_err());
+        let att = calc_apparent_attenuation(&Gravity::Plato(12.0), 3.0).unwrap();
+        assert!(close(att, 75.0, 1e-9));
+    }
+
+    #[test]
+    fn real_attenuation_needs_a_non_zero_original_gravity() {
+        assert!(calc_real_attenuation(&Gravity::Plato(0.0), 3.0).is_err());
+        let att = calc_real_attenuation(&Gravity::Plato(12.0), 3.0).unwrap();
+        assert!(close(att, 75.0, 1e-9));
+    }
+
+    #[test]
+    fn alcohol_rejects_invalid_gravities() {
+        for f in [calc_alcohol_by_weight, calc_alcohol_by_volume] {
+            // zero original gravity
+            assert!(f(&Gravity::Plato(0.0), 3.0).is_err());
+            // no gravity difference
+            assert!(f(&Gravity::Plato(12.0), 12.0).is_err());
+            // division by zero for very high original gravity
+            assert!(f(&Gravity::Plato(200.0), 10.0).is_err());
+            assert!(f(&Gravity::Plato(12.0), 3.0).unwrap() > 0.0);
+        }
+    }
+
+    #[test]
+    fn standard_equation_needs_a_supported_unit_combination() {
+        assert!(calc_alcohol_standard_equation(&Gravity::SG(1.05), &Gravity::SG(1.01)).is_err());
+    }
+
+    #[test]
+    fn terrill_rejects_invalid_gravities() {
+        assert!(
+            calc_apparent_extract_sg_terrill(&Gravity::Plato(0.0), &Gravity::Plato(0.0)).is_err()
+        );
+        assert!(
+            calc_apparent_extract_sg_terrill(&Gravity::Plato(10.0), &Gravity::Plato(10.0)).is_err()
+        );
+        assert!(
+            calc_apparent_extract_sg_terrill(&Gravity::Plato(12.0), &Gravity::Plato(3.0)).is_ok()
+        );
+    }
+
+    #[test]
+    fn apparent_extract_sg_rejects_zero_original_gravity() {
+        assert!(calc_apparent_extract_sg(&Gravity::Plato(0.0), &Gravity::Brix(6.0)).is_err());
+        let sg = calc_apparent_extract_sg(&Gravity::Brix(12.0), &Gravity::Brix(6.0)).unwrap();
+        assert!(sg > 0.0 && sg < 1.1);
+    }
+}

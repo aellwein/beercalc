@@ -120,3 +120,35 @@ mod tests {
         assert_eq!(Gravity::Oechsle(0.0).translator_key(), "oechsle");
     }
 }
+
+#[cfg(test)]
+mod conversion_tests {
+    use super::*;
+
+    fn sources() -> [Gravity; 4] {
+        [
+            Gravity::Plato(12.0),
+            Gravity::Brix(12.0),
+            Gravity::SG(1.048),
+            Gravity::Oechsle(48.0),
+        ]
+    }
+
+    #[test]
+    fn conversions_return_the_target_unit() {
+        for s in sources() {
+            assert!(matches!(s.to_brix(), Gravity::Brix(_)));
+            assert!(matches!(s.to_plato(), Gravity::Plato(_)));
+            assert!(matches!(s.to_sg(), Gravity::SG(_)));
+            assert!(matches!(s.to_oechsle(), Gravity::Oechsle(_)));
+        }
+    }
+
+    #[test]
+    fn converting_to_the_same_unit_keeps_the_value() {
+        assert_eq!(Gravity::Brix(12.0).to_brix().value(), 12.0);
+        assert_eq!(Gravity::Plato(12.0).to_plato().value(), 12.0);
+        assert_eq!(Gravity::SG(1.048).to_sg().value(), 1.048);
+        assert_eq!(Gravity::Oechsle(48.0).to_oechsle().value(), 48.0);
+    }
+}
