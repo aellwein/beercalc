@@ -58,6 +58,44 @@ jobs:
         with:
           path: "target/dx/beercalc/release/web/public"
 
+  # Measures test coverage and uploads it to Codecov. Tests run on the host target, so the
+  # coverage job needs no WASM target or Dioxus CLI. The token is read from the repository
+  # secret CODECOV_TOKEN.
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+          components: llvm-tools-preview
+          cache: true
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Generate coverage report
+        run: cargo llvm-cov --lcov --output-path lcov.info
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: ./lcov.info
+          flags: unittests
+          name: codecov
+
   deploy:
     runs-on: ubuntu-latest
     needs: build
