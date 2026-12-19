@@ -10,6 +10,8 @@ mod gravity_picker;
 mod header;
 mod ibu;
 mod lang;
+#[cfg(test)]
+mod render_tests;
 mod show_units;
 mod theme;
 mod unit_picker;
