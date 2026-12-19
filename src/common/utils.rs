@@ -42,6 +42,13 @@ pub fn remove_classes(class: &str) {
         .expect("unable to remove class");
 }
 
+/// Browser language, from `navigator.languages`. Host builds (tests) have no browser and use English.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn get_preferred_language() -> Language {
+    Language::English
+}
+
+#[cfg(target_arch = "wasm32")]
 pub fn get_preferred_language() -> Language {
     window()
         .navigator()

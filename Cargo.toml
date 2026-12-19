@@ -40,3 +40,6 @@ opt-level = 'z'
 debug = false
 lto = true
 incremental = false
+
+[dev-dependencies]
+dioxus-ssr = "0.7.10"
