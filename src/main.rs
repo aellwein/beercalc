@@ -46,6 +46,12 @@ fn i18n_config() -> I18nConfig {
         .with_locale((langid!("el"), include_str!("../assets/i18n/el.ftl")))
         .with_locale((langid!("ja"), include_str!("../assets/i18n/ja.ftl")))
         .with_locale((langid!("zh"), include_str!("../assets/i18n/zh.ftl")))
+        .with_locale((langid!("kk"), include_str!("../assets/i18n/kk.ftl")))
+        .with_locale((langid!("uk"), include_str!("../assets/i18n/uk.ftl")))
+        .with_locale((langid!("fi"), include_str!("../assets/i18n/fi.ftl")))
+        .with_locale((langid!("nb"), include_str!("../assets/i18n/nb.ftl")))
+        .with_locale((langid!("sv"), include_str!("../assets/i18n/sv.ftl")))
+        .with_locale((langid!("da"), include_str!("../assets/i18n/da.ftl")))
 }
 
 /// Entry point for the web application.

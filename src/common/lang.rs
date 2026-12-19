@@ -15,9 +15,15 @@ pub enum Language {
     Greek,
     Japanese,
     Chinese,
+    Kazakh,
+    Ukrainian,
+    Finnish,
+    Norwegian,
+    Swedish,
+    Danish,
 }
 
-pub const ALL_LANGUAGES: [Language; 12] = [
+pub const ALL_LANGUAGES: [Language; 18] = [
     Language::English,
     Language::German,
     Language::Russian,
@@ -30,6 +36,12 @@ pub const ALL_LANGUAGES: [Language; 12] = [
     Language::Greek,
     Language::Japanese,
     Language::Chinese,
+    Language::Kazakh,
+    Language::Ukrainian,
+    Language::Finnish,
+    Language::Norwegian,
+    Language::Swedish,
+    Language::Danish,
 ];
 
 #[derive(Clone, PartialEq)]
@@ -38,10 +50,11 @@ pub struct LanguageIndicator(pub String);
 #[derive(Clone, PartialEq)]
 pub struct LanguageShort(pub String);
 
+/// Short codes follow ISO 3166-1 alpha-2 (country codes).
 impl From<&Language> for LanguageShort {
     fn from(lang: &Language) -> Self {
         match *lang {
-            Language::English => LanguageShort("EN".into()),
+            Language::English => LanguageShort("GB".into()),
             Language::German => LanguageShort("DE".into()),
             Language::Russian => LanguageShort("RU".into()),
             Language::Italian => LanguageShort("IT".into()),
@@ -49,17 +62,24 @@ impl From<&Language> for LanguageShort {
             Language::Spanish => LanguageShort("ES".into()),
             Language::Romanian => LanguageShort("RO".into()),
             Language::Croatian => LanguageShort("HR".into()),
-            Language::Serbian => LanguageShort("SR".into()),
-            Language::Greek => LanguageShort("EL".into()),
-            Language::Japanese => LanguageShort("JA".into()),
-            Language::Chinese => LanguageShort("ZH".into()),
+            Language::Serbian => LanguageShort("RS".into()),
+            Language::Greek => LanguageShort("GR".into()),
+            Language::Japanese => LanguageShort("JP".into()),
+            Language::Chinese => LanguageShort("CN".into()),
+            Language::Kazakh => LanguageShort("KZ".into()),
+            Language::Ukrainian => LanguageShort("UA".into()),
+            Language::Finnish => LanguageShort("FI".into()),
+            Language::Norwegian => LanguageShort("NO".into()),
+            Language::Swedish => LanguageShort("SE".into()),
+            Language::Danish => LanguageShort("DK".into()),
         }
     }
 }
+
 impl From<&str> for Language {
     fn from(short: &str) -> Self {
         match short.to_lowercase().as_str() {
-            "en" => Language::English,
+            "gb" => Language::English,
             "de" => Language::German,
             "ru" => Language::Russian,
             "it" => Language::Italian,
@@ -67,10 +87,16 @@ impl From<&str> for Language {
             "es" => Language::Spanish,
             "ro" => Language::Romanian,
             "hr" => Language::Croatian,
-            "sr" => Language::Serbian,
-            "el" => Language::Greek,
-            "ja" => Language::Japanese,
-            "zh" => Language::Chinese,
+            "rs" => Language::Serbian,
+            "gr" => Language::Greek,
+            "jp" => Language::Japanese,
+            "cn" => Language::Chinese,
+            "kz" => Language::Kazakh,
+            "ua" => Language::Ukrainian,
+            "fi" => Language::Finnish,
+            "no" => Language::Norwegian,
+            "se" => Language::Swedish,
+            "dk" => Language::Danish,
             _ => Language::English,
         }
     }
@@ -91,6 +117,12 @@ impl From<&Language> for LanguageIndicator {
             Language::Greek => LanguageIndicator("🇬🇷".into()),
             Language::Japanese => LanguageIndicator("🇯🇵".into()),
             Language::Chinese => LanguageIndicator("🇨🇳".into()),
+            Language::Kazakh => LanguageIndicator("🇰🇿".into()),
+            Language::Ukrainian => LanguageIndicator("🇺🇦".into()),
+            Language::Finnish => LanguageIndicator("🇫🇮".into()),
+            Language::Norwegian => LanguageIndicator("🇳🇴".into()),
+            Language::Swedish => LanguageIndicator("🇸🇪".into()),
+            Language::Danish => LanguageIndicator("🇩🇰".into()),
         }
     }
 }
@@ -110,10 +142,17 @@ impl From<Language> for LanguageIdentifier {
             Language::Greek => langid!("el"),
             Language::Japanese => langid!("ja"),
             Language::Chinese => langid!("zh"),
+            Language::Kazakh => langid!("kk"),
+            Language::Ukrainian => langid!("uk"),
+            Language::Finnish => langid!("fi"),
+            Language::Norwegian => langid!("nb"),
+            Language::Swedish => langid!("sv"),
+            Language::Danish => langid!("da"),
         }
     }
 }
 
+/// Parses browser language tags (ISO 639-1), as reported by `navigator.languages`.
 impl TryInto<Language> for String {
     type Error = Box<dyn std::error::Error>;
 
@@ -131,6 +170,12 @@ impl TryInto<Language> for String {
             "el" => Ok(Language::Greek),
             "ja" => Ok(Language::Japanese),
             "zh" => Ok(Language::Chinese),
+            "kk" => Ok(Language::Kazakh),
+            "uk" => Ok(Language::Ukrainian),
+            "fi" => Ok(Language::Finnish),
+            "no" | "nb" => Ok(Language::Norwegian),
+            "sv" => Ok(Language::Swedish),
+            "da" => Ok(Language::Danish),
             _ => Err("Unknown language".into()),
         }
     }
@@ -153,10 +198,16 @@ mod tests {
 
     #[test]
     fn short_codes_map_to_languages() {
-        assert_eq!(Language::from("en"), Language::English);
+        assert_eq!(Language::from("gb"), Language::English);
         assert_eq!(Language::from("DE"), Language::German);
         assert_eq!(Language::from("ru"), Language::Russian);
-        assert_eq!(Language::from("zh"), Language::Chinese);
+        assert_eq!(Language::from("cn"), Language::Chinese);
+        assert_eq!(Language::from("kz"), Language::Kazakh);
+        assert_eq!(Language::from("UA"), Language::Ukrainian);
+        assert_eq!(Language::from("fi"), Language::Finnish);
+        assert_eq!(Language::from("no"), Language::Norwegian);
+        assert_eq!(Language::from("SE"), Language::Swedish);
+        assert_eq!(Language::from("dk"), Language::Danish);
     }
 
     #[test]
@@ -166,9 +217,14 @@ mod tests {
     }
 
     #[test]
-    fn string_parsing_rejects_unknown_codes() {
-        let parsed: std::result::Result<Language, _> = "de".to_string().try_into();
-        assert_eq!(parsed.unwrap(), Language::German);
+    fn browser_tags_map_to_languages() {
+        let parse = |s: &str| -> Language { s.to_string().try_into().unwrap() };
+        assert_eq!(parse("de"), Language::German);
+        assert_eq!(parse("el"), Language::Greek);
+        assert_eq!(parse("kk"), Language::Kazakh);
+        assert_eq!(parse("uk"), Language::Ukrainian);
+        assert_eq!(parse("nb"), Language::Norwegian);
+        assert_eq!(parse("sv"), Language::Swedish);
         let rejected: std::result::Result<Language, _> = "xx".to_string().try_into();
         assert!(rejected.is_err());
     }
@@ -177,6 +233,17 @@ mod tests {
     fn short_name_is_upper_case() {
         let short: LanguageShort = (&Language::German).into();
         assert_eq!(short.0, "DE");
+    }
+
+    #[test]
+    fn short_codes_are_unique() {
+        let mut codes: Vec<String> = ALL_LANGUAGES
+            .iter()
+            .map(|l| LanguageShort::from(l).0)
+            .collect();
+        codes.sort();
+        codes.dedup();
+        assert_eq!(codes.len(), ALL_LANGUAGES.len());
     }
 
     #[test]
