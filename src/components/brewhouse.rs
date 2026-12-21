@@ -29,18 +29,15 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             value: format!("{:.1}", state.brewhouse.grain_mass),
                             onchange: move |evt| {
                                 if let Ok(value) = evt.value().parse::<f64>() {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.grain_mass = value.max(0.1);
-                                    *STATE.write() = new_state;
+                                    update_state(|state| state.brewhouse.set_grain_mass(value));
                                 }
                             },
                         }
                         select {
                             class: SELECT_CLASS,
                             onchange: move |evt| {
-                                let mut new_state = STATE.read().clone();
-                                new_state.brewhouse.grain_mass_unit = evt.value().into();
-                                *STATE.write() = new_state;
+                                let unit: MassUnit = evt.value().into();
+                                update_state(|state| state.brewhouse.grain_mass_unit = unit);
                             },
                             {[MassUnit::Kilogram, MassUnit::Gram].iter().map(|unit| rsx! {
                                 option {
@@ -63,10 +60,7 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             value: format!("{:.1}", state.original_gravity.value()),
                             onchange: move |evt| {
                                 if let Ok(value) = evt.value().parse::<f64>() {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.original_gravity =
-                                        new_state.original_gravity.new_with_updated_value(value);
-                                    *STATE.write() = new_state;
+                                    update_state(|state| state.set_original_gravity(value));
                                 }
                             },
                         }
@@ -74,15 +68,7 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             class: SELECT_CLASS,
                             onchange: move |evt| {
                                 let unit = evt.value();
-                                let mut new_state = STATE.read().clone();
-                                if unit == "plato" {
-                                    new_state.original_gravity = new_state.original_gravity.to_plato();
-                                    new_state.final_gravity = new_state.final_gravity.to_plato();
-                                } else if unit == "brix" {
-                                    new_state.original_gravity = new_state.original_gravity.to_brix();
-                                    new_state.final_gravity = new_state.final_gravity.to_brix();
-                                }
-                                *STATE.write() = new_state;
+                                update_state(|state| state.switch_gravity_unit(&unit));
                             },
                             {[Gravity::Plato(0.0), Gravity::Brix(0.0)].iter().map(|g| rsx! {
                                 option {
@@ -105,9 +91,7 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             value: format!("{:.1}", state.brewhouse.wort_volume),
                             onchange: move |evt| {
                                 if let Ok(value) = evt.value().parse::<f64>() {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.wort_volume = value.max(0.1);
-                                    *STATE.write() = new_state;
+                                    update_state(|state| state.brewhouse.set_wort_volume(value));
                                 }
                             },
                         }
@@ -122,10 +106,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                                 name: "vma",
                                 checked: matches!(state.brewhouse.volume_measured_at, VolumeMeasuredAt::HundredDegreesCelsius),
                                 onchange: move |_| {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.volume_measured_at =
-                                        VolumeMeasuredAt::HundredDegreesCelsius;
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.volume_measured_at =
+                                            VolumeMeasuredAt::HundredDegreesCelsius;
+                                    });
                                 },
                             }
                             " 100 °C"
@@ -137,10 +121,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                                 name: "vma",
                                 checked: matches!(state.brewhouse.volume_measured_at, VolumeMeasuredAt::TwentyDegreesCelsius),
                                 onchange: move |_| {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.volume_measured_at =
-                                        VolumeMeasuredAt::TwentyDegreesCelsius;
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.volume_measured_at =
+                                            VolumeMeasuredAt::TwentyDegreesCelsius;
+                                    });
                                 },
                             }
                             " 20 °C"
@@ -165,10 +149,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             ),
                             onchange: move |evt| {
                                 if let Ok(value) = evt.value().parse::<f64>() {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.grain_mass_from_brewhouse
-                                        .brewhouse_efficiency = value.max(0.1);
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.grain_mass_from_brewhouse
+                                            .set_brewhouse_efficiency(value);
+                                    });
                                 }
                             },
                         }
@@ -192,14 +176,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             ),
                             onchange: move |evt| {
                                 if let Ok(value) = evt.value().parse::<f64>() {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.grain_mass_from_brewhouse.original_gravity =
-                                        new_state
-                                            .brewhouse
-                                            .grain_mass_from_brewhouse
-                                            .original_gravity
-                                            .new_with_updated_value(value);
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.grain_mass_from_brewhouse
+                                            .set_original_gravity(value);
+                                    });
                                 }
                             },
                         }
@@ -207,23 +187,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             class: SELECT_CLASS,
                             onchange: move |evt| {
                                 let unit = evt.value();
-                                let mut new_state = STATE.read().clone();
-                                if unit == "plato" {
-                                    new_state.brewhouse.grain_mass_from_brewhouse.original_gravity =
-                                        new_state
-                                            .brewhouse
-                                            .grain_mass_from_brewhouse
-                                            .original_gravity
-                                            .to_plato();
-                                } else if unit == "brix" {
-                                    new_state.brewhouse.grain_mass_from_brewhouse.original_gravity =
-                                        new_state
-                                            .brewhouse
-                                            .grain_mass_from_brewhouse
-                                            .original_gravity
-                                            .to_brix();
-                                }
-                                *STATE.write() = new_state;
+                                update_state(|state| {
+                                    state.brewhouse.grain_mass_from_brewhouse
+                                        .switch_gravity_unit(&unit);
+                                });
                             },
                             {[Gravity::Plato(0.0), Gravity::Brix(0.0)].iter().map(|g| rsx! {
                                 option {
@@ -249,10 +216,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                             ),
                             onchange: move |evt| {
                                 if let Ok(value) = evt.value().parse::<f64>() {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.grain_mass_from_brewhouse.wort_volume =
-                                        value.max(0.1);
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.grain_mass_from_brewhouse
+                                            .set_wort_volume(value);
+                                    });
                                 }
                             },
                         }
@@ -267,10 +234,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                                 name: "vma2",
                                 checked: matches!(state.brewhouse.grain_mass_from_brewhouse.volume_measured_at, VolumeMeasuredAt::HundredDegreesCelsius),
                                 onchange: move |_| {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.grain_mass_from_brewhouse.volume_measured_at =
-                                        VolumeMeasuredAt::HundredDegreesCelsius;
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.grain_mass_from_brewhouse.volume_measured_at =
+                                            VolumeMeasuredAt::HundredDegreesCelsius;
+                                    });
                                 },
                             }
                             " 100 °C"
@@ -282,10 +249,10 @@ pub fn BrewhouseEfficiencyCalculator() -> Element {
                                 name: "vma2",
                                 checked: matches!(state.brewhouse.grain_mass_from_brewhouse.volume_measured_at, VolumeMeasuredAt::TwentyDegreesCelsius),
                                 onchange: move |_| {
-                                    let mut new_state = STATE.read().clone();
-                                    new_state.brewhouse.grain_mass_from_brewhouse.volume_measured_at =
-                                        VolumeMeasuredAt::TwentyDegreesCelsius;
-                                    *STATE.write() = new_state;
+                                    update_state(|state| {
+                                        state.brewhouse.grain_mass_from_brewhouse.volume_measured_at =
+                                            VolumeMeasuredAt::TwentyDegreesCelsius;
+                                    });
                                 },
                             }
                             " 20 °C"

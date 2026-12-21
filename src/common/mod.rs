@@ -1,6 +1,7 @@
 //! Common features for the calculator.
 mod calculus;
 mod color;
+mod edit;
 mod gravity;
 mod lang;
 mod route;

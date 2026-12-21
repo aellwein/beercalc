@@ -17,6 +17,21 @@ mod theme;
 mod unit_picker;
 mod water;
 
+use dioxus::prelude::ReadableExt;
+
+use crate::STATE;
+use crate::common::prelude::CalcState;
+
+/// Applies `edit` to a copy of the global state and stores the result.
+pub fn update_state<F>(edit: F)
+where
+    F: FnOnce(&mut CalcState),
+{
+    let mut new_state = STATE.read().clone();
+    edit(&mut new_state);
+    *STATE.write() = new_state;
+}
+
 pub mod prelude {
     pub use super::alcohol::AlcoholCalculator;
     pub use super::brewhouse::BrewhouseEfficiencyCalculator;
@@ -32,5 +47,6 @@ pub mod prelude {
     pub use super::show_units::ShowUnits;
     pub use super::theme::ThemeSwitcher;
     pub use super::unit_picker::GravityUnitPicker;
+    pub use super::update_state;
     pub use super::water::WaterCalculator;
 }
