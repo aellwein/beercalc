@@ -32,6 +32,15 @@ impl Gravity {
         }
     }
 
+    /// Converts to the unit with the given key (`plato` or `brix`). Other keys keep the gravity as it is.
+    pub fn converted_to(&self, unit: &str) -> Self {
+        match unit {
+            "plato" => self.to_plato(),
+            "brix" => self.to_brix(),
+            _ => self.clone(),
+        }
+    }
+
     pub fn to_brix(&self) -> Self {
         match self {
             Gravity::Brix(v) => Gravity::Brix(*v),
