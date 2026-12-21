@@ -42,4 +42,5 @@ lto = true
 incremental = false
 
 [dev-dependencies]
+dioxus-html = { version = "0.7.10", features = ["serialize"] }
 dioxus-ssr = "0.7.10"

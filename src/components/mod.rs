@@ -4,6 +4,8 @@ mod brewhouse;
 mod carbonation;
 mod color;
 mod color_conversion;
+#[cfg(test)]
+mod event_tests;
 mod footer;
 mod form;
 mod gravity_picker;
