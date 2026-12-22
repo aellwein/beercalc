@@ -2,5 +2,30 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "The Dioxus crates and the dx CLI have to be on the same version",
+      "matchPackageNames": [
+        "dioxus",
+        "dioxus-html",
+        "dioxus-ssr",
+        "dioxus-cli"
+      ],
+      "groupName": "dioxus"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Tool versions of taiki-e/install-action, e.g. `tool: dioxus-cli@0.7.10` or `tool: a,b@1.2.3`",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?:tool:\\s*|,)(?<depName>[a-z0-9_-]+)@(?<currentValue>\\d[^\\s,]*)"
+      ],
+      "datasourceTemplate": "crate"
+    }
   ]
 }

@@ -32,8 +32,11 @@ jobs:
           target: wasm32-unknown-unknown
           cache: true
 
+      # The version of dx has to match the dioxus crates in Cargo.toml. Renovate updates both together.
       - name: Install dx
-        run: curl -sSL https://dioxus.dev/install.sh | bash
+        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: dioxus-cli@0.7.10
 
       - name: Check format
         run: cargo fmt --all -- --check
