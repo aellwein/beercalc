@@ -181,15 +181,20 @@ impl TryInto<Language> for String {
     }
 }
 
+/// The languages of the drop-down, sorted alphabetically by the code that the drop-down shows
+/// (`CN`, `DE`, `DK`, ...), with the selected language marked. The order does not depend on the
+/// order of [`ALL_LANGUAGES`], so a new language can be added anywhere.
 pub fn get_lang_list(selected_lang: Language) -> Vec<(LanguageIndicator, LanguageShort, bool)> {
-    ALL_LANGUAGES
+    let mut list: Vec<_> = ALL_LANGUAGES
         .iter()
         .map(|lang| {
             let indicator: LanguageIndicator = lang.into();
             let short: LanguageShort = lang.into();
             (indicator, short, *lang == selected_lang)
         })
-        .collect()
+        .collect();
+    list.sort_by(|(_, a, _), (_, b, _)| a.0.cmp(&b.0));
+    list
 }
 
 #[cfg(test)]
@@ -244,6 +249,36 @@ mod tests {
         codes.sort();
         codes.dedup();
         assert_eq!(codes.len(), ALL_LANGUAGES.len());
+    }
+
+    #[test]
+    fn language_list_is_sorted_by_the_code_that_is_shown() {
+        let shorts: Vec<String> = get_lang_list(Language::English)
+            .into_iter()
+            .map(|(_, short, _)| short.0)
+            .collect();
+        assert_eq!(
+            shorts,
+            vec![
+                "CN", "DE", "DK", "ES", "FI", "FR", "GB", "GR", "HR", "IT", "JP", "KZ", "NO", "RO",
+                "RS", "RU", "SE", "UA"
+            ]
+        );
+    }
+
+    #[test]
+    fn language_list_order_does_not_depend_on_the_selection() {
+        let order = |selected| -> Vec<String> {
+            get_lang_list(selected)
+                .into_iter()
+                .map(|(_, short, _)| short.0)
+                .collect()
+        };
+        let mut sorted = order(Language::English);
+        sorted.sort();
+        for lang in ALL_LANGUAGES {
+            assert_eq!(order(lang), sorted, "selected {lang:?}");
+        }
     }
 
     #[test]
