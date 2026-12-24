@@ -34,7 +34,7 @@ jobs:
 
       # The version of dx has to match the dioxus crates in Cargo.toml. Renovate updates both together.
       - name: Install dx
-        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: dioxus-cli@0.7.12
 
@@ -83,7 +83,7 @@ jobs:
           cache: true
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-llvm-cov
 
