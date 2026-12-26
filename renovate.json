@@ -3,6 +3,7 @@
   "extends": [
     "config:recommended"
   ],
+  "lockFileMaintenance": { "enabled": true },
   "packageRules": [
     {
       "description": "The Dioxus crates and the dx CLI have to be on the same version",
